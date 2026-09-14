@@ -19,11 +19,26 @@ A starting point for new projects.
 ## Quickstart
 
 ```bash
+omarchy plugin add https://github.com/thehale/plugin.git --enable
+```
+
+Plugins run as unsandboxed code inside the long-lived `omarchy-shell`
+process, so read the source before you enable one.
+
+## Development
+
+```bash
 bin/setup  # Install the tools
 bin/init --name my-package  # Start a package named my-package
 bin/ci     # Run the checks
 bin/ci --fix  # Fix what can be fixed automatically
 ```
+
+This template ships the `bar-widget` kind, the most common of the six:
+
+- [Develop a plugin](https://plugins.omarchy.org/develop.html)
+- [Publish a plugin](https://plugins.omarchy.org/publish.html)
+- [Shell plugins, in the Omarchy manual](https://omarchy.org/manual/shell-plugins/)
 
 ## License
 

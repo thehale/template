@@ -34,5 +34,10 @@ check "License" "bin/check/copyright" \
 check "Secrets" "bin/check/secrets"
 check "Dependencies" "osv-scanner scan source --recursive --allow-no-lockfiles ."
 check "Init: Scaffold" "bin/.init/scaffold"
+check "QML: Lint" "filelike qml | bin/check/qml-lint" \
+	--fix "filelike qml | bin/check/qml-lint --fix"
+check "QML: Format" "filelike qml | bin/check/qml-format" \
+	--fix "filelike qml | bin/check/qml-format --fix"
+check "Plugin" "bin/check/plugin"
 # check "Category: Action" "bin/check/your-script" \
 #	--fix "bin/check/your-script --fix"

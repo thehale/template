@@ -34,5 +34,17 @@ check "License" "bin/check/copyright" \
 check "Secrets" "bin/check/secrets"
 check "Dependencies" "osv-scanner scan source --recursive --allow-no-lockfiles ."
 check "Init: Scaffold" "bin/.init/scaffold"
+
+# init: group "Go" <<'GO'
+# init: 	check "Format" "bin/check/goformat" \
+# init: 	         --fix "bin/check/goformat --fix"
+# init: 	check "Vet" "go vet ./..."
+# init: 	check "Diagnostics" "bin/check/godiagnostics"
+# init: 	check "Lint" "golangci-lint run" \
+# init: 	       --fix "golangci-lint run --fix"
+# init: 	check "Test" "go test -race -cover ./..."
+# init: 	check "Build" "goreleaser build --snapshot --clean"
+# init: GO
+
 # check "Category: Action" "bin/check/your-script" \
 #	--fix "bin/check/your-script --fix"

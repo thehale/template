@@ -34,5 +34,14 @@ check "License" "bin/check/copyright" \
 check "Secrets" "bin/check/secrets"
 check "Dependencies" "osv-scanner scan source --recursive --allow-no-lockfiles ."
 check "Init: Scaffold" "bin/.init/scaffold"
+
+# init: check "Python: Lint" "hatch check code" \
+# init: 	--fix "hatch check code --fix"
+# init: check "Python: Format" "hatch check fmt" \
+# init: 	--fix "hatch check fmt --fix"
+# init: check "Python: Types" "hatch check types"
+# init: check "Test" "hatch test --verbose --randomize --all --cover"
+# init: check "Build" "hatch build"
+
 # check "Category: Action" "bin/check/your-script" \
 #	--fix "bin/check/your-script --fix"

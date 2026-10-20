@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: bin/.init/package
+
+set -euo pipefail
+
+EDITION="2024"
+RUST_VERSION="1.85"
+
+main() {
+	start_crate
+	write_metadata
+	write_quickstart
+	cargo generate-lockfile
+}
+
+start_crate() {
+	cargo init --lib --name "$PACKAGE_NAME" --vcs none --edition "$EDITION"
+}
+
+write_metadata() {
+	awk -v edition="$EDITION" -v version="$RUST_VERSION" \
+		-v repository="$PACKAGE_REPOSITORY" -v license="$PACKAGE_LICENSE" '
+		{ print }
+		$0 == "edition = \"" edition "\"" {
+			print "rust-version = \"" version "\""
+			print "description = \"tagline...\""
+			print "repository = \"" repository "\""
+			print "readme = \"README.md\""
+			print "keywords = []"
+			print "categories = []"
+			print "license = \"" license "\""
+		}
+	' Cargo.toml >Cargo.toml.new
+	mv Cargo.toml.new Cargo.toml
+}
+
+write_quickstart() {
+	awk -v name="$PACKAGE_NAME" '
+		/^## Quickstart$/ {
+			print
+			print ""
+			print "```bash"
+			print "cargo add " name
+			print "```"
+			print ""
+			print "## Development"
+			next
+		}
+		{ print }
+	' README.md >README.md.new
+	mv README.md.new README.md
+}
+
+main "$@"

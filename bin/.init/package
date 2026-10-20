@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: bin/.init/package
+
+set -euo pipefail
+
+# shellcheck source=bin/lib/rubies
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/rubies"
+
+main() {
+	start_gem
+	write_metadata
+	drop_failing_test
+	write_quickstart
+	rubies bundle install --quiet
+}
+
+start_gem() {
+	local scratch
+	scratch="$(mktemp -d)"
+	BUNDLE_USER_CONFIG="$scratch/config" bundle gem "$scratch/$PACKAGE_NAME" --no-exe --no-ext --no-git --no-bundle --no-ci --no-coc --no-mit \
+		--changelog --test=minitest --linter=rubocop
+	copy_missing_files "$scratch/$PACKAGE_NAME"
+	rm -rf "$scratch"
+}
+
+copy_missing_files() {
+	local file
+	while IFS= read -r -d '' file; do
+		if [[ ! -e "$file" ]]; then
+			mkdir -p "$(dirname "$file")"
+			cp -p "$1/$file" "$file"
+		fi
+	done < <(cd "$1" && find . -type f -print0)
+}
+
+write_metadata() {
+	ruby -i -p - "$PACKAGE_NAME.gemspec" <<'RUBY'
+owner, repository, license = ENV.values_at("PACKAGE_OWNER", "PACKAGE_REPOSITORY", "PACKAGE_LICENSE")
+sub(/authors = .*/) { "authors = [#{owner.dump}]" }
+sub(/summary = .*/, %(summary = "tagline..."))
+sub(/homepage = .*/) { "homepage = #{repository.dump}\n  spec.license = #{license.dump}" }
+sub(/required_ruby_version = .*/, %(required_ruby_version = ">= 3.3"))
+sub(/"allowed_push_host"\] = .*/, %("allowed_push_host"] = "https://rubygems.org"))
+sub(/"changelog_uri"\] = .*/, %q("changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"))
+$_ = "" if /spec\.(email|description) = |"source_code_uri"/
+RUBY
+}
+
+drop_failing_test() {
+	find test -name 'test_*.rb' -exec ruby -0777 -i -pe '
+		sub(/\n\n  def test_it_does_something_useful\n    assert false\n  end/, "")
+	' {} +
+}
+
+write_quickstart() {
+	awk -v name="$PACKAGE_NAME" '
+		/^## Quickstart$/ {
+			print
+			print ""
+			print "```bash"
+			print "bundle add " name
+			print "```"
+			print ""
+			print "## Development"
+			next
+		}
+		{ print }
+	' README.md >README.md.new
+	mv README.md.new README.md
+}
+
+main "$@"

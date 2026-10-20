@@ -12,6 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/colors"
 BRANCH="main"
 RELEASE_TAG="^v[0-9]+\.[0-9]+\.[0-9]+$"
 DRY_RUN="no"
+GEM="pkg/release.gem"
 
 main() {
 	refuse_automation
@@ -129,14 +130,22 @@ publish() {
 }
 
 rehearse() {
-	yellow "Rehearsing the push of $1 to origin"
+	yellow "Rehearsing $1"
+	build
 	git push --dry-run origin "refs/tags/$1"
 	green "Rehearsed $1. Run bin/publish to publish it."
 }
 
+build() {
+	mkdir -p "$(dirname "$GEM")"
+	gem build --strict --output "$GEM"
+}
+
 perform() {
-	yellow "Pushing $1 to origin"
+	yellow "Publishing $1"
+	build
 	git push origin "refs/tags/$1"
+	gem push "$GEM"
 	green "Published $1"
 }
 

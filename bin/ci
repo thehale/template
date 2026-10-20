@@ -8,6 +8,8 @@ set -euo pipefail
 
 # shellcheck source=bin/lib/tools
 source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
+# shellcheck source=bin/lib/rubies
+source "$(dirname "${BASH_SOURCE[0]}")/lib/rubies"
 
 [[ -n "${PREFLIGHT_RUN:-}" ]] || exec preflight run "$0" "$@"
 
@@ -34,5 +36,13 @@ check "License" "bin/check/copyright" \
 check "Secrets" "bin/check/secrets"
 check "Dependencies" "osv-scanner scan source --recursive --allow-no-lockfiles ."
 check "Init: Scaffold" "bin/.init/scaffold"
+
+# init: group "Ruby" <<'RUBY'
+# init: 	check "Lint" "bundle exec rubocop" \
+# init: 	       --fix "bundle exec rubocop --autocorrect"
+# init: 	check "Test" "rubies bundle exec rake test"
+# init: 	check "Build" "bundle exec rake build"
+# init: RUBY
+
 # check "Category: Action" "bin/check/your-script" \
 #	--fix "bin/check/your-script --fix"

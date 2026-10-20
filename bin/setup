@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+# shellcheck source=bin/lib/rubies
+source "$(dirname "${BASH_SOURCE[0]}")/lib/rubies"
+
 case "$(uname -s)" in
 MINGW* | MSYS* | CYGWIN*)
 	source bin/windows/env
@@ -16,6 +19,7 @@ esac
 
 mise trust
 mise install
+# init: rubies bundle install
 
 bin/prepare/add-git-hooks
 bin/prepare/link-agent-config

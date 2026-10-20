@@ -22,6 +22,7 @@ start_workstation() {
 commit_release() {
 	mkdir bin
 	passing_checks
+	stub_gem
 
 	git add --all
 	git commit --quiet --message "Release"
@@ -31,6 +32,12 @@ commit_release() {
 passing_checks() {
 	printf '#!/usr/bin/env bash\nexit 0\n' >bin/ci
 	chmod +x bin/ci
+}
+
+stub_gem() {
+	mkdir ../stubs
+	printf '#!/usr/bin/env bash\necho "gem $*"\n' >../stubs/gem
+	chmod +x ../stubs/gem
 }
 
 share_release() {
@@ -45,29 +52,35 @@ setup() {
 
 	cp -R "$BATS_FILE_TMPDIR/." "${BATS_TEST_TMPDIR:?}"
 	cd "$BATS_TEST_TMPDIR/workstation"
+	PATH="$BATS_TEST_TMPDIR/stubs:$PATH"
+}
+
+gem_calls() {
+	grep "^gem " <<<"$output" || true
 }
 
 origin_tags() {
 	git --git-dir ../origin.git tag --list
 }
 
-@test "rehearses the push when asked, leaving origin without the tag" {
+@test "builds and rehearses the push when asked, uploading nothing" {
 	git --git-dir ../origin.git tag --delete v1.0.0
 
 	run "$PUBLISH" --dry-run
 
 	[ "$status" -eq 0 ]
 	[ "$(origin_tags)" = '' ]
-	[[ "$output" == *"Rehearsing"* ]]
+	[ "$(gem_calls)" = 'gem build --strict --output pkg/release.gem' ]
 }
 
-@test "pushes the tag" {
+@test "builds, pushes the tag, then uploads" {
 	git --git-dir ../origin.git tag --delete v1.0.0
 
 	run "$PUBLISH"
 
 	[ "$status" -eq 0 ]
 	[ "$(origin_tags)" = 'v1.0.0' ]
+	[ "$(gem_calls)" = $'gem build --strict --output pkg/release.gem\ngem push pkg/release.gem' ]
 }
 
 @test "succeeds when origin already carries the tag" {

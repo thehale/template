@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+line-length = 110
+
+[lint]
+extend-select = ["B", "I", "N", "RUF", "SIM", "UP"]

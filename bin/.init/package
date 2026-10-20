@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: bin/.init/package
+
+set -euo pipefail
+
+main() {
+	start_package
+	write_repository
+	write_greeting
+	write_quickstart
+}
+
+start_package() {
+	local scratch
+	scratch="$(mktemp -d)"
+	write_hatch_config >"$scratch/config.toml"
+	HATCH_CONFIG="$scratch/config.toml" hatch new "$PACKAGE_NAME" "$scratch/package" >/dev/null
+	mv "$scratch/package/pyproject.toml" "$scratch/package/src" "$scratch/package/tests" .
+	rm -rf "$scratch"
+}
+
+write_hatch_config() {
+	cat <<TOML
+[template]
+name = "$PACKAGE_OWNER"
+
+[template.licenses]
+headers = false
+default = ["$PACKAGE_LICENSE"]
+TOML
+}
+
+write_repository() {
+	awk -v guess="https://github.com/$PACKAGE_OWNER/$PACKAGE_NAME" -v repository="$PACKAGE_REPOSITORY" '
+		(at = index($0, guess)) { $0 = substr($0, 1, at - 1) repository substr($0, at + length(guess)) }
+		{ print }
+	' pyproject.toml >pyproject.toml.new
+	mv pyproject.toml.new pyproject.toml
+}
+
+write_greeting() {
+	local module="${PACKAGE_NAME//-/_}"
+
+	cat >"src/$module/__init__.py" <<'PYTHON'
+__all__ = ["greeting"]
+
+
+def greeting(name: str) -> str:
+    return f"Hello, {name}!"
+PYTHON
+
+	cat >tests/test_greeting.py <<PYTHON
+from $module import greeting
+
+
+def test_greets_by_name() -> None:
+    assert greeting("Alice") == "Hello, Alice!"
+PYTHON
+}
+
+write_quickstart() {
+	awk -v name="$PACKAGE_NAME" '
+		/^## Quickstart$/ {
+			print
+			print ""
+			print "```bash"
+			print "pip install " name
+			print "```"
+			print ""
+			print "## Development"
+			next
+		}
+		{ print }
+	' README.md >README.md.new
+	mv README.md.new README.md
+}
+
+main "$@"

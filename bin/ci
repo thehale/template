@@ -34,5 +34,14 @@ check "License" "bin/check/copyright" \
 check "Secrets" "bin/check/secrets"
 check "Dependencies" "osv-scanner scan source --recursive --allow-no-lockfiles ."
 check "Init: Scaffold" "bin/.init/scaffold"
+
+# init: group "Rust" <<'RUST'
+# init: 	check "Format" "cargo fmt --check" \
+# init: 	         --fix "cargo fmt"
+# init: 	check "Lint" "cargo clippy --all-targets -- --deny warnings"
+# init: 	check "Test" "cargo test"
+# init: 	check "Build" "cargo build --release"
+# init: RUST
+
 # check "Category: Action" "bin/check/your-script" \
 #	--fix "bin/check/your-script --fix"

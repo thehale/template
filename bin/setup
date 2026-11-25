@@ -6,7 +6,10 @@ set -euo pipefail
 
 if ! command -v mise &>/dev/null; then
 	echo "Installing mise..."
-	curl https://mise.run | sh
+	case "$(uname -s)" in
+	MINGW* | MSYS* | CYGWIN*) source bin/windows/install-mise ;;
+	*) source bin/unix/install-mise ;;
+	esac
 fi
 
 mise trust

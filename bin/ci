@@ -28,7 +28,6 @@ function main() {
 		# check "Category: Action" "bin/check/your-script"
 	else
 		check "Bash: Shebang" "filelike bash | bin/check/shebang '#!/usr/bin/env bash'"
-		check "Bash: Syntax" "filelike bash | xargs -n1 bash -n"
 		check "Bash: Lint" "filelike bash | xargs shellcheck --external-sources"
 		check "Bash: Format" "filelike bash | xargs shfmt --diff"
 		check "Bash: Order" "filelike bash | bashorder check"

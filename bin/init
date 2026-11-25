@@ -92,7 +92,7 @@ https_url() {
 	case "$url" in
 	git@*)
 		url="${url#git@}"
-		echo "https://${url/:/\/}"
+		echo "https://${url%%:*}/${url#*:}"
 		;;
 	*)
 		echo "$url"

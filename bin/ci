@@ -10,6 +10,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/colors"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/filelike"
 # shellcheck source=bin/lib/timing
 source "$(dirname "${BASH_SOURCE[0]}")/lib/timing"
+# shellcheck source=bin/lib/tools
+source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
 
 results=""
 

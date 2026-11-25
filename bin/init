@@ -8,6 +8,8 @@ set -euo pipefail
 
 # shellcheck source=bin/lib/colors
 source "$(dirname "${BASH_SOURCE[0]}")/lib/colors"
+# shellcheck source=bin/lib/tools
+source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
 
 main() {
 	cd "$(dirname "${BASH_SOURCE[0]}")/.."

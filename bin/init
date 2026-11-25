@@ -131,7 +131,7 @@ generate() {
 	run_package_step
 	activate_init_lines
 	write_identity
-	bin/check/copyright --fix
+	bin/check/copyright --fix --exclude bin/init
 	remove_initializer
 }
 

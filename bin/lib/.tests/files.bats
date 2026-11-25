@@ -145,21 +145,16 @@ track_more_than_a_pipe_holds() {
 	[ "$output" = 'vendored/c.txt' ]
 }
 
-@test "selects by shebang alone in a repo too big for one pipe write" {
+@test "selects by shebang alone, and by extension alone, in a repo too big for one pipe write" {
 	printf '#!/usr/bin/env kept\n' >kept
-	track kept
+	printf 'kept\n' >kept.txt
+	track kept kept.txt
 	track_more_than_a_pipe_holds
 
 	run "$FILES" --shebang kept
 
 	[ "$status" -eq 0 ]
 	[ "$output" = 'kept' ]
-}
-
-@test "selects by extension alone in a repo too big for one pipe write" {
-	printf 'kept\n' >kept.txt
-	track kept.txt
-	track_more_than_a_pipe_holds
 
 	run "$FILES" --extension txt
 

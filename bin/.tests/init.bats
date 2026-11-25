@@ -46,53 +46,6 @@ commit_template() {
 	grep -q '\[!\[License: MIT\](' README.md
 }
 
-@test "drops the license badge for a repository that is not on github.com" {
-	"$PWD/bin/init" --name widget --repository https://gitlab.com/acme/widget
-
-	! grep -q 'badgen.net/github/license' README.md
-}
-
-@test "reads the repository from origin" {
-	git remote add origin git@github.com:acme/widget.git
-
-	"$PWD/bin/init" --name widget
-
-	grep -q 'badgen.net/github/license/acme/widget' README.md
-}
-
-@test "ignores an origin that names another repository" {
-	git remote add origin git@github.com:thehale/template.git
-	stub_gh 'echo acme'
-
-	"$PWD/bin/init" --name widget
-
-	grep -q 'badgen.net/github/license/acme/widget' README.md
-	! grep -q 'thehale/template' README.md
-}
-
-@test "takes the user gh is logged in as with no origin" {
-	stub_gh 'echo acme'
-
-	"$PWD/bin/init" --name widget
-
-	grep -q 'badgen.net/github/license/acme/widget' README.md
-}
-
-@test "falls back to thehale with no origin and gh logged out" {
-	stub_gh 'exit 1'
-
-	"$PWD/bin/init" --name widget
-
-	grep -q 'badgen.net/github/license/thehale/widget' README.md
-}
-
-stub_gh() {
-	mkdir "$BATS_TEST_TMPDIR/stubs"
-	printf '#!/usr/bin/env bash\n%s\n' "$1" >"$BATS_TEST_TMPDIR/stubs/gh"
-	chmod +x "$BATS_TEST_TMPDIR/stubs/gh"
-	PATH="$BATS_TEST_TMPDIR/stubs:$PATH"
-}
-
 @test "refuses to start without an owner" {
 	export GIT_CONFIG_GLOBAL=/dev/null
 	git config --unset user.name

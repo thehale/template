@@ -10,6 +10,8 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/colors"
 # shellcheck source=bin/lib/tools
 source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
+# shellcheck source=bin/.init/repository
+source "$(dirname "${BASH_SOURCE[0]}")/.init/repository"
 
 main() {
 	cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -52,7 +54,7 @@ parse_arguments() {
 		esac
 	done
 
-	REPOSITORY="${REPOSITORY:-$(default_repository)}"
+	REPOSITORY="${REPOSITORY:-$(default_repository "$NAME")}"
 }
 
 refuse() {
@@ -65,48 +67,6 @@ refuse() {
 	fi
 
 	exit 1
-}
-
-default_repository() {
-	local origin
-	origin="$(origin_repository)"
-
-	if [[ -n "$origin" ]]; then
-		echo "$origin"
-	else
-		echo "https://github.com/$(default_github_username)/$NAME"
-	fi
-}
-
-origin_repository() {
-	if git remote get-url origin &>/dev/null; then
-		local url
-		url="$(https_url "$(git remote get-url origin)")"
-
-		if [[ "${url##*/}" == "$NAME" ]]; then
-			echo "$url"
-		fi
-	fi
-}
-
-https_url() {
-	local url="${1%.git}"
-
-	case "$url" in
-	git@*)
-		url="${url#git@}"
-		echo "https://${url%%:*}/${url#*:}"
-		;;
-	*)
-		echo "$url"
-		;;
-	esac
-}
-
-default_github_username() {
-	local user
-	user="$(gh config get user -h github.com 2>/dev/null || true)"
-	echo "${user:-thehale}"
 }
 
 confirm_owner() {
@@ -183,8 +143,8 @@ write_readme() {
 		-v title="$(upper_first "$NAME")" \
 		-v year="$(date +%Y)" \
 		-v owner="$OWNER" \
-		-v host="$(repository_host)" \
-		-v path="$(repository_path)" \
+		-v host="$(repository_host "$REPOSITORY")" \
+		-v path="$(repository_path "$REPOSITORY")" \
 		-v license="$LICENSE" '
 		/^# Template$/ { print "# " title; next }
 		/^A starting point for new projects\.$/ { print "tagline..."; next }
@@ -200,16 +160,6 @@ upper_first() {
 	local first
 	first="$(printf '%s' "$1" | cut -c1 | tr '[:lower:]' '[:upper:]')"
 	printf '%s%s' "$first" "${1#?}"
-}
-
-repository_host() {
-	local url="${REPOSITORY#*://}"
-	echo "${url%%/*}"
-}
-
-repository_path() {
-	local url="${REPOSITORY#*://}"
-	echo "${url#*/}"
 }
 
 write_license_section() {

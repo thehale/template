@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: source bin/.init/repository; default_repository NAME; repository_host URL; repository_path URL
+
+default_repository() {
+	local origin
+	origin="$(origin_repository "$1")"
+
+	if [[ -n "$origin" ]]; then
+		echo "$origin"
+	else
+		echo "https://github.com/$(default_github_username)/$1"
+	fi
+}
+
+origin_repository() {
+	if git remote get-url origin &>/dev/null; then
+		local url
+		url="$(https_url "$(git remote get-url origin)")"
+
+		if [[ "${url##*/}" == "$1" ]]; then
+			echo "$url"
+		fi
+	fi
+}
+
+https_url() {
+	local url="${1%.git}"
+
+	case "$url" in
+	git@*)
+		url="${url#git@}"
+		echo "https://${url%%:*}/${url#*:}"
+		;;
+	*)
+		echo "$url"
+		;;
+	esac
+}
+
+default_github_username() {
+	local user
+	user="$(gh config get user -h github.com 2>/dev/null || true)"
+	echo "${user:-thehale}"
+}
+
+repository_host() {
+	local url="${1#*://}"
+	echo "${url%%/*}"
+}
+
+repository_path() {
+	local url="${1#*://}"
+	echo "${url#*/}"
+}

@@ -103,6 +103,18 @@ stub_gh() {
 	[ -z "$(git status --porcelain)" ]
 }
 
+@test "refuses to start without an email for git" {
+	unset GIT_AUTHOR_EMAIL GIT_COMMITTER_EMAIL EMAIL
+	export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+	export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true
+
+	run "$PWD/bin/init" --name widget
+
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"    git config --global user.email"* ]]
+	[ -z "$(git status --porcelain)" ]
+}
+
 @test "sets the owner" {
 	"$PWD/bin/init" --name widget --owner "Acme Corp"
 

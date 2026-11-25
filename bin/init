@@ -15,6 +15,7 @@ main() {
 	cd "$(dirname "${BASH_SOURCE[0]}")/.."
 	parse_arguments "$@"
 	confirm_owner
+	confirm_identity
 	confirm_license
 	confirm_clean_tree
 	generate
@@ -112,6 +113,13 @@ confirm_owner() {
 	if [[ -z "$OWNER" ]]; then
 		refuse "No owner to put in the copyright headers." \
 			"bin/init --owner \"Your Name\""
+	fi
+}
+
+confirm_identity() {
+	if ! git var GIT_AUTHOR_IDENT &>/dev/null; then
+		refuse "Git has no identity to commit the scaffolding with." \
+			"git config --global user.email \"you@example.com\""
 	fi
 }
 

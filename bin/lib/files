@@ -78,17 +78,22 @@ select_by_shebang() {
 
 	local pattern
 	pattern="$(printf '%s|' "${SHEBANGS[@]}")"
+	local shebang="^#!.*[ /](${pattern%|})$"
 
 	local file
 	while IFS= read -r file; do
-		if first_line "$file" | grep -qE "^#!.*[ /](${pattern%|})$"; then
+		if first_line_matches "$file" "$shebang"; then
 			echo "$file"
 		fi
 	done
 }
 
-first_line() {
-	[[ -f "$1" ]] && head -n 1 "$1" 2>/dev/null
+first_line_matches() {
+	local line=""
+	if [[ -f "$1" ]]; then
+		IFS= read -r line <"$1" || true
+	fi
+	[[ "$line" =~ $2 ]]
 }
 
 omit_excluded_paths() {

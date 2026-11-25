@@ -1,0 +1,8 @@
+# Short options every userland reads
+mkdir -p "$dir"
+
+# Long options to tools outside POSIX
+xargs shfmt --write
+xargs shellcheck --external-sources
+npm run --silent build -w web
+./gradlew --quiet :shared:assemble

@@ -4,5 +4,6 @@
 
 # Usage: source bin/windows/install-mise
 
+echo "Installing mise..."
 winget install --id jdx.mise --exact --silent --accept-package-agreements --accept-source-agreements
 PATH="$PATH:$HOME/AppData/Local/Microsoft/WinGet/Links"

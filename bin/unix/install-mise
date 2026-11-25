@@ -4,5 +4,6 @@
 
 # Usage: source bin/unix/install-mise
 
+echo "Installing mise..."
 curl https://mise.run | sh
 PATH="$PATH:$HOME/.local/bin"

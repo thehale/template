@@ -4,13 +4,15 @@
 
 set -euo pipefail
 
-if ! command -v mise &>/dev/null; then
-	echo "Installing mise..."
-	case "$(uname -s)" in
-	MINGW* | MSYS* | CYGWIN*) source bin/windows/install-mise ;;
-	*) source bin/unix/install-mise ;;
-	esac
-fi
+case "$(uname -s)" in
+MINGW* | MSYS* | CYGWIN*)
+	source bin/windows/env
+	command -v mise &>/dev/null || source bin/windows/install-mise
+	;;
+*)
+	command -v mise &>/dev/null || source bin/unix/install-mise
+	;;
+esac
 
 mise trust
 mise install

@@ -4,6 +4,8 @@
 
 setup() {
 	REPO="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
+	# shellcheck source=bin/windows/env
+	source "$REPO/bin/windows/env"
 
 	cd "${BATS_TEST_TMPDIR:?}"
 

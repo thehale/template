@@ -2,31 +2,16 @@
 # Copyright (c) 2026 Joseph Hale
 # SPDX-License-Identifier: MPL-2.0
 
+# shellcheck source=bin/.init/copy-working-tree
+source "$BATS_TEST_DIRNAME/../.init/copy-working-tree"
+
 setup() {
 	unset "${!GIT_@}"
-	copy_template "${BATS_TEST_TMPDIR:?}/project"
-	commit_template
-}
-
-copy_template() {
-	mkdir "$1"
-	tar --create --file - --exclude .git --exclude target --directory "$BATS_TEST_DIRNAME/../.." . |
-		tar --extract --file - --directory "$1"
-	cd "$1"
-	export MISE_TRUSTED_CONFIG_PATHS="$PWD"
-}
-
-commit_template() {
-	export GIT_AUTHOR_NAME="Project" GIT_AUTHOR_EMAIL="project@example.com"
-	export GIT_COMMITTER_NAME="Project" GIT_COMMITTER_EMAIL="project@example.com"
-	git init --quiet
-	git config user.name "Project"
-	git add --all
-	git commit --quiet --message "Initial"
+	make_project "${BATS_TEST_TMPDIR:?}/project"
 }
 
 @test "names the project it is given" {
-	run "$PWD/bin/init" --name widget
+	run "$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	[ "$status" -eq 0 ]
 	grep -q '^# Widget$' README.md
@@ -34,21 +19,20 @@ commit_template() {
 }
 
 @test "points the license badge at a github.com repository" {
-	"$PWD/bin/init" --name widget --repository https://github.com/acme/widget
+	"$PWD/bin/init" --name widget --owner "Acme Corp" --repository https://github.com/acme/widget
 
 	grep -q 'badgen.net/github/license/acme/widget' README.md
 	grep -q 'github.com/acme/widget/blob/main/LICENSE' README.md
 }
 
 @test "names the chosen license on the badge" {
-	"$PWD/bin/init" --name widget --repository https://github.com/acme/widget --license MIT
+	"$PWD/bin/init" --name widget --owner "Acme Corp" --repository https://github.com/acme/widget --license MIT
 
 	grep -q '\[!\[License: MIT\](' README.md
 }
 
 @test "refuses to start without an owner" {
-	export GIT_CONFIG_GLOBAL=/dev/null
-	git config --unset user.name
+	export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 	run "$PWD/bin/init" --name widget
 
@@ -62,7 +46,7 @@ commit_template() {
 	export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 	export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true
 
-	run "$PWD/bin/init" --name widget
+	run "$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"    git config --global user.email"* ]]
@@ -77,7 +61,7 @@ commit_template() {
 }
 
 @test "accepts a different license" {
-	"$PWD/bin/init" --name widget --license MIT
+	"$PWD/bin/init" --name widget --owner "Acme Corp" --license MIT
 
 	grep -q -- '--license MIT' bin/check/copyright
 	[ "$(head -n 1 LICENSE)" = 'MIT License' ]
@@ -114,14 +98,14 @@ EOF
 	git add --all
 	git commit --quiet --message "Mark a line for init"
 
-	"$PWD/bin/init" --name widget
+	"$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	grep -q '^	echo active$' bin/ci
 	[ -x bin/ci ]
 }
 
 @test "removes itself" {
-	"$PWD/bin/init" --name widget
+	"$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	[ ! -e bin/init ]
 	[ ! -e bin/.tests/init.bats ]
@@ -131,7 +115,7 @@ EOF
 	local template
 	template="$(git rev-parse HEAD)"
 
-	run "$PWD/bin/init" --name widget
+	run "$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	[ "$status" -eq 0 ]
 	[ -z "$(git status --porcelain)" ]
@@ -143,7 +127,7 @@ From template commit $template" ]
 @test "refuses a dirty working tree" {
 	echo "scratch" >notes.md
 
-	run "$PWD/bin/init" --name widget
+	run "$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"working tree has changes"* ]]
@@ -151,7 +135,7 @@ From template commit $template" ]
 }
 
 @test "refuses a license it does not know" {
-	run "$PWD/bin/init" --name widget --license not-a-license
+	run "$PWD/bin/init" --name widget --owner "Acme Corp" --license not-a-license
 
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"not-a-license"* ]]
@@ -166,7 +150,7 @@ From template commit $template" ]
 }
 
 @test "removes its check from bin/ci" {
-	"$PWD/bin/init" --name widget
+	"$PWD/bin/init" --name widget --owner "Acme Corp"
 
 	! grep -q 'bin/\.init/' bin/ci
 }

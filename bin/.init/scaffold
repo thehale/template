@@ -6,45 +6,16 @@
 
 set -euo pipefail
 
+# shellcheck source=bin/.init/copy-working-tree
+source "$(dirname "${BASH_SOURCE[0]}")/copy-working-tree"
+
 PROJECT=""
 
 main() {
 	trap cleanup EXIT
-	copy_working_tree
-	cd "$PROJECT"
-	commit_template
-	start_project
-}
-
-copy_working_tree() {
 	PROJECT="$(mktemp -d)"
-	export MISE_TRUSTED_CONFIG_PATHS="$PROJECT"
-	cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-	git ls-files -z --cached --others --exclude-standard |
-		select_files_on_disk |
-		tar --create --null --files-from - --file - |
-		tar --extract --file - --directory "$PROJECT"
-}
-
-select_files_on_disk() {
-	local file
-	while IFS= read -r -d '' file; do
-		if [[ -e "$file" || -L "$file" ]]; then
-			printf '%s\0' "$file"
-		fi
-	done
-}
-
-commit_template() {
-	configure_identity
-	git init --quiet
-	git add --all
-	git commit --quiet --message "Template"
-}
-
-configure_identity() {
-	export GIT_AUTHOR_NAME=Init GIT_AUTHOR_EMAIL=init@example.com
-	export GIT_COMMITTER_NAME=Init GIT_COMMITTER_EMAIL=init@example.com
+	make_project "$PROJECT"
+	start_project
 }
 
 start_project() {

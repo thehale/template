@@ -10,7 +10,8 @@ setup() {
 
 copy_template() {
 	mkdir "$1"
-	rsync -a --exclude .git --exclude target "$BATS_TEST_DIRNAME/../../" "$1/"
+	tar --create --file - --exclude .git --exclude target --directory "$BATS_TEST_DIRNAME/../.." . |
+		tar --extract --file - --directory "$1"
 	cd "$1"
 	export MISE_TRUSTED_CONFIG_PATHS="$PWD"
 }

@@ -21,7 +21,18 @@ copy_working_tree() {
 	export MISE_TRUSTED_CONFIG_PATHS="$PROJECT"
 	cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 	git ls-files -z --cached --others --exclude-standard |
-		rsync --archive --from0 --files-from=- --ignore-missing-args . "$PROJECT/"
+		select_files_on_disk |
+		tar --create --null --files-from - --file - |
+		tar --extract --file - --directory "$PROJECT"
+}
+
+select_files_on_disk() {
+	local file
+	while IFS= read -r -d '' file; do
+		if [[ -e "$file" || -L "$file" ]]; then
+			printf '%s\0' "$file"
+		fi
+	done
 }
 
 commit_template() {

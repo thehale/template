@@ -8,7 +8,7 @@ setup() {
 	cd "${BATS_TEST_TMPDIR:?}"
 
 	echo "conventions" >AGENTS.md
-	mkdir --parents .agents/skills/example
+	mkdir -p .agents/skills/example
 	echo "a skill" >.agents/skills/example/SKILL.md
 }
 
@@ -58,7 +58,7 @@ setup() {
 }
 
 @test "leaves a link pointing somewhere else alone" {
-	ln --symbolic elsewhere.md CLAUDE.md
+	ln -s elsewhere.md CLAUDE.md
 
 	run "$REPO/bin/prepare/link-agent-config"
 

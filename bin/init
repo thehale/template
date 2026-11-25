@@ -114,7 +114,7 @@ confirm_owner() {
 }
 
 confirm_license() {
-	if ! lawyer licenses | grep -qx "$LICENSE"; then
+	if ! lawyer licenses | grep -x "$LICENSE" >/dev/null; then
 		refuse "$LICENSE is not a license lawyer knows." \
 			"lawyer licenses"
 	fi

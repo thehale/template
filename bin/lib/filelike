@@ -2,26 +2,27 @@
 # Copyright (c) 2026 Joseph Hale
 # SPDX-License-Identifier: MPL-2.0
 
-# Usage: source bin/lib/filelike; filelike bash
+# Usage: source bin/lib/filelike; filelike bash [bats]...
 
 filelike() {
-	local language="${1:-}"
-	local files
-	files="$(dirname "${BASH_SOURCE[0]}")/files"
-
-	case "$language" in
-	"")
+	if (($# == 0)); then
 		echo "filelike: give a language" >&2
 		return 1
-		;;
-	bash)
-		"$files" --extension sh --extension bash --shebang bash
-		;;
-	markdown)
-		"$files" --extension md --extension markdown
-		;;
-	*)
-		"$files" --extension "$language"
-		;;
-	esac
+	else
+		local options=() language
+		for language in "$@"; do
+			case "$language" in
+			bash)
+				options+=(--extension sh --extension bash --shebang bash)
+				;;
+			markdown)
+				options+=(--extension md --extension markdown)
+				;;
+			*)
+				options+=(--extension "$language")
+				;;
+			esac
+		done
+		"$(dirname "${BASH_SOURCE[0]}")/files" "${options[@]}"
+	fi
 }

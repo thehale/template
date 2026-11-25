@@ -56,3 +56,14 @@ track() {
 
 	[ "$output" = "$(printf 'a.md\nb.markdown')" ]
 }
+
+@test "selects the files of every language given" {
+	printf 'echo hi\n' >a.bash
+	printf '@test x { :; }\n' >b.bats
+	printf '# hi\n' >skipped.md
+	track a.bash b.bats skipped.md
+
+	run filelike bash bats
+
+	[ "$output" = "$(printf 'a.bash\nb.bats')" ]
+}

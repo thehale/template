@@ -6,8 +6,5 @@
 
 set -euo pipefail
 
-# shellcheck source=bin/lib/filelike
-source "$(dirname "${BASH_SOURCE[0]}")/../lib/filelike"
-
 trap 'kill 0' INT
 filelike bats | BATS_TEST_TIMEOUT=10 xargs -P 8 -n 1 bats

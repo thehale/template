@@ -8,8 +8,6 @@ set -euo pipefail
 
 # shellcheck source=bin/lib/tools
 source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
-# shellcheck source=bin/lib/filelike
-source "$(dirname "${BASH_SOURCE[0]}")/lib/filelike"
 
 [[ -n "${PREFLIGHT_RUN:-}" ]] || exec preflight run "$0" "$@"
 

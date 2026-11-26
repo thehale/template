@@ -180,7 +180,7 @@ write_license_section() {
 
 remove_initializer() {
 	rewrite bin/ci '!/bin\/\.init\//'
-	rm -rf bin/init bin/.tests/init.bats bin/.init
+	rm -rf bin/init bin/.init
 }
 
 commit() {

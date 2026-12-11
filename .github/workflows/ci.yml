@@ -33,6 +33,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           bin/setup
+          mise prune --tools --yes
           echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
 
       - name: CI
